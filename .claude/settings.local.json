@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/amarr/AppData/Local/Temp/claude/C--Users-amarr-OneDrive-Desktop-Project-AI-Work---Study-Agent/3c373091-749a-4aa3-bd7d-1df01059adad/scratchpad/**)",
+      "Bash(cp \"/c/Users/amarr/OneDrive/Desktop/AI work&study agent.docx\" plan.docx)",
+      "Bash(unzip -o -q plan.docx word/document.xml)",
+      "Bash(python -c ' *)",
+      "Skill(claude-api)",
+      "Bash(npm install *)",
+      "Read(//c/Users/amarr/OneDrive/Desktop/**)",
+      "Bash(node node_modules/vite/bin/vite.js)",
+      "Bash(curl -s -o /dev/null -w \"frontend: %{http_code}\\\\n\" http://localhost:5173)",
+      "Bash(curl -s http://localhost:5000/api/health)",
+      "PowerShell(winget install *)"
+    ]
+  }
+}
