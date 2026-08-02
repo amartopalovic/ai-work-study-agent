@@ -1,6 +1,13 @@
 import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
 import User from "../models/userModel.js";
 import { catchAsync } from "../utils/catchAsync.js";
+
+// Fixed bcrypt hash with no known plaintext, compared against when the email
+// isn't found so unknown-email and wrong-password requests take the same
+// time — otherwise the missing bcrypt.compare() on a short-circuited `!user`
+// makes login response time leak which emails are registered.
+const DUMMY_HASH = "$2a$10$CwTycUXWue0Thq9StjUM0uJ8IdVXXNZC2NrKfhTPI9GLZ4x4ZHUYq";
 
 function signToken(user) {
   return jwt.sign({ id: user._id, tv: user.tokenVersion }, process.env.JWT_SECRET, {
@@ -46,7 +53,8 @@ export const login = catchAsync(async (req, res) => {
     return res.status(400).json({ status: "fail", message: "Provide email and password." });
   }
   const user = await User.findOne({ email }).select("+password");
-  if (!user || !(await user.comparePassword(password))) {
+  const passwordMatches = await bcrypt.compare(password, user ? user.password : DUMMY_HASH);
+  if (!user || !passwordMatches) {
     return res.status(401).json({ status: "fail", message: "Incorrect email or password." });
   }
   sendUser(res, 200, user);

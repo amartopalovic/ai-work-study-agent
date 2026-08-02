@@ -68,10 +68,22 @@ export const getTimeLogs = catchAsync(async (req, res) => {
   res.json({ status: "success", results: logs.length, totalMinutes, timeLogs: logs });
 });
 
+const UPDATABLE_FIELDS = [
+  "type",
+  "topic",
+  "description",
+  "durationMinutes",
+  "date",
+  "startTime",
+  "endTime",
+];
+
 export const updateTimeLog = catchAsync(async (req, res) => {
+  const updates = {};
+  for (const key of UPDATABLE_FIELDS) if (req.body[key] !== undefined) updates[key] = req.body[key];
   const log = await TimeLog.findOneAndUpdate(
     { _id: req.params.id, user: req.user._id },
-    req.body,
+    updates,
     { new: true, runValidators: true }
   );
   if (!log) return res.status(404).json({ status: "fail", message: "Time log not found." });

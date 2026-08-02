@@ -36,10 +36,14 @@ export const getNote = catchAsync(async (req, res) => {
   res.json({ status: "success", note });
 });
 
+const UPDATABLE_FIELDS = ["title", "content", "topic", "tags", "date"];
+
 export const updateNote = catchAsync(async (req, res) => {
+  const updates = {};
+  for (const key of UPDATABLE_FIELDS) if (req.body[key] !== undefined) updates[key] = req.body[key];
   const note = await Note.findOneAndUpdate(
     { _id: req.params.id, user: req.user._id },
-    req.body,
+    updates,
     { new: true, runValidators: true }
   );
   if (!note) return res.status(404).json({ status: "fail", message: "Note not found." });

@@ -59,10 +59,14 @@ export const getTodayLogs = catchAsync(async (req, res) => {
   res.json({ status: "success", results: logs.length, habitLogs: logs });
 });
 
+const UPDATABLE_FIELDS = ["name", "description", "category", "targetPerDay", "unit"];
+
 export const updateHabit = catchAsync(async (req, res) => {
+  const updates = {};
+  for (const key of UPDATABLE_FIELDS) if (req.body[key] !== undefined) updates[key] = req.body[key];
   const habit = await Habit.findOneAndUpdate(
     { _id: req.params.id, user: req.user._id },
-    req.body,
+    updates,
     { new: true, runValidators: true }
   );
   if (!habit) return res.status(404).json({ status: "fail", message: "Habit not found." });
