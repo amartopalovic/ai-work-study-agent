@@ -6,6 +6,7 @@ import Reflection from "../models/reflectionModel.js";
 import Goal from "../models/goalModel.js";
 import { catchAsync } from "../utils/catchAsync.js";
 import { classifyMessageWithKeywords } from "../utils/classifyMessage.js";
+import { escapeRegex } from "../utils/escapeRegex.js";
 import { aiJSON, aiText, activeProvider } from "../utils/aiProvider.js";
 import { applyTimeToGoals, startOfWeek } from "./timeLogController.js";
 import { formatDuration } from "../utils/formatDuration.js";
@@ -122,10 +123,16 @@ async function saveClassified(userId, result) {
     case "habit_log": {
       const h = result.habitLog;
       if (!h?.habitName) return false;
-      let habit = await Habit.findOne({
-        user: userId,
-        name: new RegExp(h.habitName.split(" ").slice(0, 3).join(".*"), "i"),
-      });
+      // Fuzzy match on the first few words, each escaped so habit names
+      // containing regex metacharacters can't build a pathological pattern.
+      const words = h.habitName
+        .split(" ")
+        .slice(0, 3)
+        .map((w) => escapeRegex(w, 40))
+        .filter(Boolean);
+      let habit = words.length
+        ? await Habit.findOne({ user: userId, name: new RegExp(words.join(".*"), "i") })
+        : null;
       if (!habit) {
         habit = await Habit.create({ user: userId, name: h.habitName, targetPerDay: 1 });
       }

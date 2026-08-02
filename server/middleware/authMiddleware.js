@@ -13,6 +13,11 @@ export async function protect(req, res, next) {
     if (!user) {
       return res.status(401).json({ status: "fail", message: "User no longer exists." });
     }
+    if (decoded.tv !== user.tokenVersion) {
+      return res
+        .status(401)
+        .json({ status: "fail", message: "Session ended. Please log in again." });
+    }
     req.user = user;
     next();
   } catch {

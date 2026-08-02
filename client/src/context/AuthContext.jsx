@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { getMe } from "../api/authApi.js";
+import { getMe, logoutUser } from "../api/authApi.js";
 
 const AuthContext = createContext(null);
 
@@ -24,7 +24,13 @@ export function AuthProvider({ children }) {
     setUser(data.user);
   }
 
-  function logout() {
+  // Tell the server first so it revokes the token; clear locally either way.
+  async function logout() {
+    try {
+      await logoutUser();
+    } catch {
+      // Token already expired or server unreachable — the local clear still applies.
+    }
     localStorage.removeItem("token");
     setUser(null);
   }

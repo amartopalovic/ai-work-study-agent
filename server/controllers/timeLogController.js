@@ -1,6 +1,7 @@
 import TimeLog from "../models/timeLogModel.js";
 import Goal from "../models/goalModel.js";
 import { catchAsync } from "../utils/catchAsync.js";
+import { escapeRegex, safeRegex } from "../utils/escapeRegex.js";
 
 function startOfDay(d = new Date()) {
   const x = new Date(d);
@@ -21,13 +22,16 @@ function startOfMonth(d = new Date()) {
 
 // When time is logged, also advance any active goal in the same category/topic.
 export async function applyTimeToGoals(userId, topic, minutes) {
+  // An empty topic would compile to a match-everything regex and credit every
+  // active goal, so bail out instead.
+  if (!topic || !String(topic).trim()) return;
   await Goal.updateMany(
     {
       user: userId,
       status: "active",
       $or: [
-        { category: new RegExp(`^${topic}$`, "i") },
-        { title: new RegExp(topic, "i") },
+        { category: new RegExp(`^${escapeRegex(topic)}$`, "i") },
+        { title: safeRegex(topic) },
       ],
     },
     { $inc: { currentMinutes: minutes } }
@@ -54,7 +58,7 @@ export const getTimeLogs = catchAsync(async (req, res) => {
   const filter = { user: req.user._id };
   const { period, type, topic } = req.query;
   if (type) filter.type = type;
-  if (topic) filter.topic = new RegExp(topic, "i");
+  if (topic) filter.topic = safeRegex(topic);
   if (period === "today") filter.date = { $gte: startOfDay() };
   if (period === "week") filter.date = { $gte: startOfWeek() };
   if (period === "month") filter.date = { $gte: startOfMonth() };

@@ -1,5 +1,7 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
+import { apiLimiter } from "./middleware/rateLimitMiddleware.js";
 import authRoutes from "./routes/authRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import timeLogRoutes from "./routes/timeLogRoutes.js";
@@ -12,8 +14,23 @@ import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 
 const app = express();
 
-app.use(cors());
+// Only the configured frontend may call this API from a browser. Requests with
+// no Origin header (curl, the vite dev proxy, server-to-server) are unaffected.
+const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(helmet());
+app.use(
+  cors({
+    origin(origin, cb) {
+      cb(null, !origin || allowedOrigins.includes(origin));
+    },
+  })
+);
 app.use(express.json({ limit: "1mb" }));
+app.use("/api", apiLimiter);
 
 app.get("/api/health", async (req, res) => {
   const { activeProvider } = await import("./utils/aiProvider.js");

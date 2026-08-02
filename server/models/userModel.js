@@ -10,13 +10,20 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Please provide a valid email address"],
     },
     password: {
       type: String,
       required: [true, "Password is required"],
-      minlength: [6, "Password must be at least 6 characters"],
+      minlength: [8, "Password must be at least 8 characters"],
+      validate: {
+        validator: (v) => /[A-Za-z]/.test(v) && /\d/.test(v),
+        message: "Password must contain at least one letter and one number",
+      },
       select: false,
     },
+    // Bumped on logout so every JWT issued before that moment stops verifying.
+    tokenVersion: { type: Number, default: 0 },
     githubUsername: { type: String, default: "" },
     theme: { type: String, enum: ["dark", "light"], default: "dark" },
   },

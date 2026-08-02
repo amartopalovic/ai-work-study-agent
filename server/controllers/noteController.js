@@ -1,5 +1,6 @@
 import Note from "../models/noteModel.js";
 import { catchAsync } from "../utils/catchAsync.js";
+import { safeRegex } from "../utils/escapeRegex.js";
 
 export const createNote = catchAsync(async (req, res) => {
   const { title, content, topic, tags, date } = req.body;
@@ -17,12 +18,12 @@ export const createNote = catchAsync(async (req, res) => {
 export const getNotes = catchAsync(async (req, res) => {
   const filter = { user: req.user._id };
   const { search, topic, tag } = req.query;
-  if (topic) filter.topic = new RegExp(topic, "i");
-  if (tag) filter.tags = tag.toLowerCase();
+  if (topic) filter.topic = safeRegex(topic);
+  if (tag) filter.tags = String(tag).toLowerCase();
   if (search) {
     filter.$or = [
-      { title: new RegExp(search, "i") },
-      { content: new RegExp(search, "i") },
+      { title: safeRegex(search) },
+      { content: safeRegex(search) },
     ];
   }
   const notes = await Note.find(filter).sort("-date").limit(500);
