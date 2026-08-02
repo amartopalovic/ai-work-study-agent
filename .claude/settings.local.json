@@ -11,7 +11,15 @@
       "Bash(node node_modules/vite/bin/vite.js)",
       "Bash(curl -s -o /dev/null -w \"frontend: %{http_code}\\\\n\" http://localhost:5173)",
       "Bash(curl -s http://localhost:5000/api/health)",
-      "PowerShell(winget install *)"
+      "PowerShell(winget install *)",
+      "Bash(npm --prefix server start)",
+      "Bash(bash \"C:\\\\Users\\\\amarr\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-amarr-OneDrive-Desktop-Project-AI-Work---Study-Agent\\\\39b46902-a179-4824-b659-51242d980273\\\\scratchpad\\\\verify.sh\")",
+      "Bash(curl -sI -H \"Origin: http://localhost:5173\" http://localhost:5000/api/health)",
+      "Bash(curl -sI -H \"Origin: http://evil.example.com\" http://localhost:5000/api/health)",
+      "Bash(npm --prefix client run build)",
+      "PowerShell($pid5000 = \\(Get-NetTCPConnection -LocalPort 5000 -State Listen -ErrorAction SilentlyContinue\\).OwningProcess; if \\($pid5000\\) { Stop-Process -Id $pid5000 -Force; \"stopped dev server pid $pid5000\" } else { \"nothing listening on 5000\" })",
+      "Bash(git commit -m '@ *)",
+      "Bash(git commit *)"
     ]
   }
 }
